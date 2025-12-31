@@ -1,0 +1,8 @@
+{
+  "name": "Budget Burn – Token Usage High",
+  "type": "log alert",
+  "query": "logs(\"service:compliance-api @validator_pass:true\").index(\"*\").rollup(\"count\").last(\"5m\") > 5",
+  "message": "💰 Budget Burn: High successful LLM calls (>5 in 5min) indicates cost spike.",
+  "tags": ["env:prod", "service:compliance-api", "team:ai-engineering"],
+  "options": {"thresholds": {"critical": 5}, "notify_no_data": false}
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Semantic Drift – PROD",
+    "type": "log alert",
+    "query": "logs(\"service:compliance-api env:prod event_type:LLM_CALL_COMPLETED validator_pass:false\").index(\"*\").rollup(\"count\").by(\"prompt_version\").last(\"5m\") > 3",
+    "message": "Semantic drift detected for {{prompt_version.name}}. Validator failures >3 in 5m. Trace samples: {{#is_exact_match}}@trace_id{{/is_exact_match}}. Runbook: https://app.datadoghq.com/dashboard/semantic-runbook",
+    "tags": ["monitor:semantic", "env:prod", "service:compliance-api"],
+    "priority": 1,
+    "options": {
+      "notify_audit": false,
+      "include_tags": true,
+      "thresholds": { "critical": 3 }
+    }
+  },
+  {
+    "name": "Budget Burn – Prompt Regression",
+    "type": "log alert",
+    "query": "logs(\"service:compliance-api env:prod event_type:LLM_CALL_COMPLETED\").index(\"*\").rollup(\"p95(total_tokens)\").by(\"prompt_version\").last(\"10m\") > 800",
+    "message": "Token spike for {{prompt_version.name}} p95(total_tokens)>800. Case: Budget Burn. Mitigate: cap tokens + FAST routing.",
+    "tags": ["monitor:economic", "env:prod", "service:compliance-api"],
+    "priority": 2, 
+    "options": {
+      "notify_audit": false,
+      "include_tags": true,
+      "thresholds": { "critical": 800 }
+    }
+  },
+  {
+    "name": "UX Friction – AI Decision Flow",
+    "type": "rum alert",
+    "query": "rum(\"@application.id:compliance-web @view.name:/review @usr.id:* @session.type:user\").rollup(\"count\").last(\"5m\") > 5",
+    "message": "Rage clicks on /review exceed threshold. Correlate with LLM latency p95 & validator fails. Case: UX Incident.",
+    "tags": ["monitor:ux", "env:prod", "service:compliance-web"],
+    "priority": 2,
+    "options": {
+      "notify_audit": false,
+      "include_tags": true,
+      "thresholds": { "critical": 5 }
+    }
+  }
+]
+

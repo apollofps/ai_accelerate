@@ -1,0 +1,25 @@
+{
+  "name": "active-observability",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Active Observability demo: Compliance Copilot with Datadog + Vertex AI/Gemini",
+  "license": "Apache-2.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "infra/datadog"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace apps/api run dev",
+    "dev:web": "npm --workspace apps/web run dev",
+    "lint": "npm run lint --workspaces",
+    "format": "npm run format --workspaces",
+    "generate:traffic": "tsx scripts/traffic-generator.ts",
+    "setup": "npm install --workspaces --include-workspace-root=false"
+  },
+  "engines": {
+    "node": ">=18.19.0"
+  },
+  "packageManager": "npm@10"
+}
+

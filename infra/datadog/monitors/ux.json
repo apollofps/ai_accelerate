@@ -1,0 +1,8 @@
+{
+  "name": "UX Friction – Repeated Failures",
+  "type": "log alert",
+  "query": "logs(\"service:compliance-api status:error\").index(\"*\").rollup(\"count\").last(\"5m\") > 1",
+  "message": "⚡ UX Friction: Errors detected in API responses. Users may be experiencing issues.",
+  "tags": ["env:prod", "service:compliance-api", "team:ai-engineering"],
+  "options": {"thresholds": {"critical": 1}, "notify_no_data": false}
+}

@@ -1,0 +1,177 @@
+{
+  "title": "Active Observability - Compliance Copilot",
+  "description": "LLM Application Health Monitoring | Vertex AI Gemini + Datadog",
+  "layout_type": "ordered",
+  "widgets": [
+    {
+      "definition": {
+        "type": "note",
+        "content": "# Compliance Copilot\n### AI-Powered Transaction Compliance\n\nVertex AI Gemini 2.5 Flash | Real-time LLM Observability",
+        "background_color": "blue",
+        "font_size": "14",
+        "text_align": "center",
+        "vertical_align": "center",
+        "show_tick": false,
+        "has_padding": true
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "title": "Application Health",
+        "background_color": "green",
+        "layout_type": "ordered",
+        "widgets": [
+          {
+            "definition": {
+              "type": "query_value",
+              "title": "Total Calls",
+              "requests": [{"response_format": "scalar", "queries": [{"data_source": "logs", "name": "a", "compute": {"aggregation": "count"}, "search": {"query": "service:compliance-api"}, "indexes": ["*"], "group_by": []}]}],
+              "precision": 0
+            }
+          },
+          {
+            "definition": {
+              "type": "query_value",
+              "title": "Validations Passed",
+              "requests": [{"response_format": "scalar", "queries": [{"data_source": "logs", "name": "a", "compute": {"aggregation": "count"}, "search": {"query": "service:compliance-api @validator_pass:true"}, "indexes": ["*"], "group_by": []}]}],
+              "precision": 0
+            }
+          },
+          {
+            "definition": {
+              "type": "query_value",
+              "title": "Validations Failed",
+              "requests": [{"response_format": "scalar", "queries": [{"data_source": "logs", "name": "a", "compute": {"aggregation": "count"}, "search": {"query": "service:compliance-api @validator_pass:false"}, "indexes": ["*"], "group_by": []}]}],
+              "precision": 0
+            }
+          },
+          {
+            "definition": {
+              "type": "query_value",
+              "title": "Errors",
+              "requests": [{"response_format": "scalar", "queries": [{"data_source": "logs", "name": "a", "compute": {"aggregation": "count"}, "search": {"query": "service:compliance-api status:error"}, "indexes": ["*"], "group_by": []}]}],
+              "precision": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "title": "Detection Rules",
+        "background_color": "orange",
+        "layout_type": "ordered",
+        "widgets": [
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "Semantic Drift - Schema Failures",
+              "requests": [{"response_format": "timeseries", "queries": [{"data_source": "logs", "name": "failures", "compute": {"aggregation": "count"}, "search": {"query": "service:compliance-api @validator_pass:false"}, "indexes": ["*"], "group_by": []}], "display_type": "line", "style": {"palette": "warm", "line_type": "solid", "line_width": "thick"}}],
+              "markers": [{"value": "y = 2", "display_type": "error dashed", "label": "Alert Threshold"}]
+            }
+          },
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "Budget Burn - Call Volume",
+              "requests": [{"response_format": "timeseries", "queries": [{"data_source": "logs", "name": "calls", "compute": {"aggregation": "count"}, "search": {"query": "service:compliance-api @validator_pass:true"}, "indexes": ["*"], "group_by": []}], "display_type": "bars", "style": {"palette": "orange"}}],
+              "markers": [{"value": "y = 5", "display_type": "warning dashed", "label": "Alert Threshold"}]
+            }
+          },
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "UX Friction - Errors",
+              "requests": [{"response_format": "timeseries", "queries": [{"data_source": "logs", "name": "errors", "compute": {"aggregation": "count"}, "search": {"query": "service:compliance-api status:error"}, "indexes": ["*"], "group_by": []}], "display_type": "line", "style": {"palette": "purple", "line_type": "solid", "line_width": "thick"}}],
+              "markers": [{"value": "y = 1", "display_type": "error dashed", "label": "Alert Threshold"}]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "title": "Performance",
+        "background_color": "purple",
+        "layout_type": "ordered",
+        "widgets": [
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "LLM Response Latency (ms)",
+              "requests": [{"response_format": "timeseries", "queries": [{"data_source": "logs", "name": "latency", "compute": {"aggregation": "avg", "metric": "@latency_ms"}, "search": {"query": "service:compliance-api"}, "indexes": ["*"], "group_by": []}], "display_type": "line", "style": {"palette": "cool", "line_type": "solid", "line_width": "normal"}}],
+              "markers": [{"value": "y = 3000", "display_type": "error dashed", "label": "SLO 3s"}]
+            }
+          },
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "Validation Pass vs Fail",
+              "requests": [
+                {"response_format": "timeseries", "queries": [{"data_source": "logs", "name": "pass", "compute": {"aggregation": "count"}, "search": {"query": "service:compliance-api @validator_pass:true"}, "indexes": ["*"], "group_by": []}], "display_type": "bars", "style": {"palette": "green"}},
+                {"response_format": "timeseries", "queries": [{"data_source": "logs", "name": "fail", "compute": {"aggregation": "count"}, "search": {"query": "service:compliance-api @validator_pass:false"}, "indexes": ["*"], "group_by": []}], "display_type": "bars", "style": {"palette": "red"}}
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "title": "LLM Analysis",
+        "background_color": "gray",
+        "layout_type": "ordered",
+        "widgets": [
+          {
+            "definition": {
+              "type": "toplist",
+              "title": "Calls by Prompt Version",
+              "requests": [{"response_format": "scalar", "queries": [{"data_source": "logs", "name": "a", "compute": {"aggregation": "count"}, "search": {"query": "service:compliance-api"}, "indexes": ["*"], "group_by": [{"facet": "@prompt_version", "sort": {"aggregation": "count", "order": "desc"}, "limit": 10}]}]}]
+            }
+          },
+          {
+            "definition": {
+              "type": "toplist",
+              "title": "Calls by Route Mode",
+              "requests": [{"response_format": "scalar", "queries": [{"data_source": "logs", "name": "a", "compute": {"aggregation": "count"}, "search": {"query": "service:compliance-api"}, "indexes": ["*"], "group_by": [{"facet": "@route_mode", "sort": {"aggregation": "count", "order": "desc"}, "limit": 10}]}]}]
+            }
+          },
+          {
+            "definition": {
+              "type": "toplist",
+              "title": "Failures by Prompt Version",
+              "requests": [{"response_format": "scalar", "queries": [{"data_source": "logs", "name": "a", "compute": {"aggregation": "count"}, "search": {"query": "service:compliance-api @validator_pass:false"}, "indexes": ["*"], "group_by": [{"facet": "@prompt_version", "sort": {"aggregation": "count", "order": "desc"}, "limit": 10}]}]}]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "note",
+        "content": "## Runbooks\n\n| Alert | Trigger | Action |\n|-------|---------|--------|\n| Semantic Drift | Schema failures >2/5min | Review prompt version, consider rollback |\n| Budget Burn | Calls >5/5min | Check retry loops, implement rate limiting |\n| UX Friction | Errors >1/5min | Check Vertex AI status, review error logs |",
+        "background_color": "yellow",
+        "font_size": "14",
+        "text_align": "left",
+        "has_padding": true
+      }
+    },
+    {
+      "definition": {
+        "type": "log_stream",
+        "title": "Live LLM Call Stream",
+        "indexes": ["*"],
+        "query": "service:compliance-api",
+        "columns": ["@validator_pass", "@prompt_version", "@route_mode", "@latency_ms"],
+        "show_date_column": true,
+        "show_message_column": true,
+        "message_display": "inline",
+        "sort": {"column": "time", "order": "desc"}
+      }
+    }
+  ]
+}
